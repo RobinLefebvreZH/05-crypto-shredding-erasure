@@ -33,6 +33,15 @@ A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of 
 - Backup rotation and copies held by third parties, which the operator must handle.
 - Tax and contractual retention periods beyond ten years.
 
+## Sepolia deployment
+
+| Contract | Address |
+|---|---|
+| CommitmentDocumentEngine | [0x9a62E97b82d78fE1ddEC98544a176a8802F85d37](https://sepolia.etherscan.io/address/0x9a62E97b82d78fE1ddEC98544a176a8802F85d37) |
+| CMTATStandalone v3.0.0 | [0x778d280BeA95723BceD48525801BE945EF75252A](https://sepolia.etherscan.io/address/0x778d280BeA95723BceD48525801BE945EF75252A) |
+
+Deployed on 2 December 2026 from commit `eacdfdb`. Transactions, blocks and gas are recorded in [deployments/sepolia.json](deployments/sepolia.json). Test network only; no personal data is written to these contracts.
+
 ## Design decisions
 
 **Commitment registry: audited CMTAT v3.0.0 token, with our own minimal document engine.** CMTAT v3.0.0 is the last formally audited CMTAT release (Halborn, 2025); CMTA states that v3.1.0 to v3.3.0 were only checked with automated tools. In v3.0.0 the token reads documents from a separate engine contract, and CMTA's own [DocumentEngine](https://github.com/CMTA/DocumentEngine) is marked by CMTA as not audited. Rather than add about 650 unaudited lines, this repository supplies a much smaller engine of its own, built on OpenZeppelin's audited access control, that stores salted commitments and nothing else. It implements the same CMTA interface, so CMTA's engine can replace it later without touching the token.
@@ -80,8 +89,10 @@ forge test
 Deployment to Sepolia uses a key stored in Foundry's encrypted keystore (`cast wallet import`), never a key in `.env`:
 
 ```bash
-forge script contracts/script/Deploy.s.sol --rpc-url sepolia --account <name> --broadcast
+forge script contracts/script/Deploy.s.sol --rpc-url sepolia --account <name> --broadcast --slow --skip-simulation
 ```
+
+Use Foundry 1.10.1 or later. Sepolia runs the Glamsterdam rules since 6 October 2026, which raise the cost of deploying contracts; `--skip-simulation` lets the node estimate gas under those rules. `--slow` sends one transaction at a time, which accounts upgraded to smart accounts (EIP-7702) require.
 
 ### SoftHSM
 

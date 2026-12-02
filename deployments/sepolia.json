@@ -1,0 +1,24 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "deployedAt": "2026-12-02",
+  "sourceCommit": "eacdfdbfcd32106ec18f596fb5d9b6e765f4d474",
+  "compiler": "solc 0.8.30, optimizer 200 runs",
+  "tooling": "Foundry 1.10.1, forge script --slow --skip-simulation",
+  "contracts": {
+    "CommitmentDocumentEngine": {
+      "address": "0x9a62E97b82d78fE1ddEC98544a176a8802F85d37",
+      "transaction": "0x6dc35d6034aa84a23e46211308f278d6968308ae8cdd6b98261ee523e7939e46",
+      "block": 12259511,
+      "gasUsed": 7396858
+    },
+    "CMTATStandalone": {
+      "version": "CMTAT v3.0.0 (unmodified)",
+      "address": "0x778d280BeA95723BceD48525801BE945EF75252A",
+      "transaction": "0xea5478d26378d23e6f16ea5071be28e874072ad9abd87102879cf171ade441e2",
+      "block": 12259512,
+      "gasUsed": 34065806
+    }
+  },
+  "note": "Public addresses only. Synthetic data only. No personal data is or will be written to these contracts."
+}
