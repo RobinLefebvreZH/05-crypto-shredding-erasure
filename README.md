@@ -31,6 +31,15 @@ A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of 
 - Backup rotation and copies held by third parties, which the operator must handle.
 - Tax and contractual retention periods beyond ten years.
 
+## Known limitations
+
+These cannot be solved in the pilot. They are stated here so that nobody mistakes the pilot for proof of erasure.
+
+- **SoftHSM deletes key files, it does not wipe them.** Each key object is stored in a file encrypted under the token's own key, and that token key survives shredding. Anyone holding a copy of the token folder and the user PIN could restore a shredded key from a backup or from disk remnants. A hardware security module wipes its key storage, which is why Phase 3 requires one. Never back up `~/.config/crypto-shredding-erasure`, and keep it out of cloud-synced folders. On macOS, `softhsm:init` excludes it from Time Machine.
+- **Salts are readable by whoever holds the PIN.** A verifier needs the salt to check an on-chain commitment, so the salt cannot be locked inside the token the way the keys are. Until a subject is shredded, the PIN file therefore deserves the same protection as the records themselves: owner-only permissions, never in the repository, never in a backup.
+
+Details and the remaining open points: [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md).
+
 ## Layout
 
 ```
@@ -61,7 +70,7 @@ npm run softhsm:init
 npm run test:pkcs11
 ```
 
-On Debian or Ubuntu, replace the first line with `sudo apt install softhsm2`. `npm install` compiles [pkcs11js](https://github.com/PeculiarVentures/pkcs11js) 2.1.7, the only dependency, which needs the Xcode Command Line Tools on macOS. `softhsm:init` creates the token in `~/.config/crypto-shredding-erasure` with random PINs that are never printed, and writes a `.env` that holds paths only. Keep that folder out of backups and cloud-synced folders: a copy of it would defeat the shredding.
+On Debian or Ubuntu, replace the first line with `sudo apt install softhsm2`. `npm install` compiles [pkcs11js](https://github.com/PeculiarVentures/pkcs11js) 2.1.7, the only dependency, which needs the Xcode Command Line Tools on macOS. `softhsm:init` creates the token in `~/.config/crypto-shredding-erasure` with random PINs that are never printed, and writes a `.env` that holds paths only. Keep that folder out of backups and cloud-synced folders: a copy of it would defeat the shredding (see [Known limitations](#known-limitations)).
 
 [graphene-pk11](https://github.com/PeculiarVentures/graphene), a higher-level library by the same maintainer, is an option for a later version.
 

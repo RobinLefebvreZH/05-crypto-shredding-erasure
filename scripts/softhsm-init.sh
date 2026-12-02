@@ -24,6 +24,8 @@ printf 'directories.tokendir = %s/tokens\nobjectstore.backend = file\nlog.level 
 openssl rand -hex 16 > "$DIR/user.pin"
 openssl rand -hex 16 > "$DIR/so.pin"
 chmod 600 "$DIR/user.pin" "$DIR/so.pin" "$DIR/softhsm2.conf"
+# A backup of the token folder would defeat shredding (README, Known limitations).
+if command -v tmutil >/dev/null; then tmutil addexclusion "$DIR" && echo "Excluded from Time Machine: $DIR"; fi
 
 export SOFTHSM2_CONF="$DIR/softhsm2.conf"
 softhsm2-util --init-token --free --label "$LABEL" --pin "$(cat "$DIR/user.pin")" --so-pin "$(cat "$DIR/so.pin")" >/dev/null
