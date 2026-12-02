@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  generateDataKey, encryptRecord, decryptRecord, newSalt, commit, verifyCommitment,
+  generateDataKey, encryptRecord, decryptRecord, newSalt, commit, verifyCommitment, registryName,
   retentionEnd, MemoryKeyStore, handleErasureRequest,
 } from '../src/index.js';
 
@@ -26,6 +26,15 @@ test('commitment verifies only with the original salt', () => {
   assert.equal(verifyCommitment(record, salt, c), true);
   assert.equal(verifyCommitment(record, newSalt(), c), false);
   assert.equal(verifyCommitment({ ...record, domicile: 'FR' }, salt, c), false);
+});
+
+test('registry name is 64 hex characters, stable per salt and distinct from the commitment', () => {
+  const salt = newSalt();
+  const name = registryName(salt);
+  assert.match(name, /^[0-9a-f]{64}$/);
+  assert.equal(registryName(salt), name);
+  assert.notEqual(registryName(newSalt()), name);
+  assert.notEqual(commit(record, salt), name);
 });
 
 test('retention end takes the later of the AMLA and CO periods', () => {

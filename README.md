@@ -24,12 +24,18 @@ A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of 
 - `src/keystore-factory.js`: one switch (`KEYSTORE_BACKEND`) between `memory`, `pkcs11` and `cloud`. The cloud backend is not implemented yet and fails loudly rather than fall back to memory.
 - `src/erasure.js`: the decision logic for an erasure request, with a receipt free of personal data.
 - `scripts/softhsm-init.sh`: creates a SoftHSM token outside the repository, with random PINs that are never printed.
+- `contracts/CommitmentDocumentEngine.sol`: the on-chain commitment registry, read by an unmodified CMTAT v3.0.0 token. One salted commitment per investor, under a name derived from the salt; no URI, no personal data.
+- `contracts/script/Deploy.s.sol`: deploys the registry and the token on Sepolia (and refuses any other network).
 
 ## What is deliberately not here (yet)
 
 - A production key store. SoftHSM is for the pilot only; production needs a hardware security module or a cloud key service (see [OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md)).
 - Backup rotation and copies held by third parties, which the operator must handle.
 - Tax and contractual retention periods beyond ten years.
+
+## Design decisions
+
+**Commitment registry: audited CMTAT v3.0.0 token, with our own minimal document engine.** CMTAT v3.0.0 is the last formally audited CMTAT release (Halborn, 2025); CMTA states that v3.1.0 to v3.3.0 were only checked with automated tools. In v3.0.0 the token reads documents from a separate engine contract, and CMTA's own [DocumentEngine](https://github.com/CMTA/DocumentEngine) is marked by CMTA as not audited. Rather than add about 650 unaudited lines, this repository supplies a much smaller engine of its own, built on OpenZeppelin's audited access control, that stores salted commitments and nothing else. It implements the same CMTA interface, so CMTA's engine can replace it later without touching the token.
 
 ## Known limitations
 
@@ -45,6 +51,8 @@ Details and the remaining open points: [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTI
 ```
 src/                  envelope, commitments, retention, key stores, shredding (own code, Apache-2.0)
 scripts/              SoftHSM token setup
+contracts/            commitment registry, its tests and Sepolia deployment script (Solidity)
+lib/                  audited dependencies as pinned git submodules (CMTAT v3.0.0, OpenZeppelin v5.4.0, forge-std)
 test/                 tests with synthetic data
 docs/                 architecture, legal basis, sources, open questions
 ```
@@ -54,9 +62,23 @@ docs/                 architecture, legal basis, sources, open questions
 Requires Node.js 22 or later. The default tests need no dependency.
 
 ```bash
-git clone https://github.com/RobinLefebvreZH/05-crypto-shredding-erasure.git
+git clone --recurse-submodules https://github.com/RobinLefebvreZH/05-crypto-shredding-erasure.git
 cd 05-crypto-shredding-erasure
 npm test
+```
+
+### Smart contracts
+
+Requires [Foundry](https://getfoundry.sh). Clone with `--recurse-submodules`, or run `git submodule update --init` in an existing clone, then:
+
+```bash
+forge test
+```
+
+Deployment to Sepolia uses a key stored in Foundry's encrypted keystore (`cast wallet import`), never a key in `.env`:
+
+```bash
+forge script contracts/script/Deploy.s.sol --rpc-url sepolia --account <name> --broadcast
 ```
 
 ### SoftHSM

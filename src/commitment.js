@@ -18,6 +18,16 @@ export function commit(record, salt) {
   return createHash('sha256').update(DOMAIN).update(salt).update(canonicalize(record), 'utf8').digest('hex');
 }
 
+// Name under which the commitment is stored on-chain (CommitmentDocumentEngine). It is derived from
+// the salt, not from the subject id, so it becomes unlinkable together with the commitment once the
+// salt is destroyed. 64 lowercase hex characters.
+const NAME_DOMAIN = Buffer.from('crypto-shredding-erasure/registry-name/v1\0', 'utf8');
+
+export function registryName(salt) {
+  if (!Buffer.isBuffer(salt) || salt.length !== SALT_BYTES) throw new TypeError('Salt must be a 32-byte Buffer');
+  return createHash('sha256').update(NAME_DOMAIN).update(salt).digest('hex');
+}
+
 export function verifyCommitment(record, salt, commitmentHex) {
   const expected = Buffer.from(commit(record, salt), 'hex');
   const given = Buffer.from(commitmentHex, 'hex');

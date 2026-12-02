@@ -15,6 +15,7 @@ coverage/
 dist/
 out/
 cache/
+broadcast/
 
 # OS and editor files
 .DS_Store

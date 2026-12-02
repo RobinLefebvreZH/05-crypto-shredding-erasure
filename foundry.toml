@@ -1,0 +1,17 @@
+[profile.default]
+src = "contracts"
+test = "contracts/test"
+script = "contracts/script"
+out = "out"
+libs = ["lib"]
+solc = "0.8.30"
+evm_version = "prague"
+optimizer = true
+optimizer_runs = 200
+
+[rpc_endpoints]
+sepolia = "${SEPOLIA_RPC_URL}"
+
+[lint]
+# Plain keccak256 is kept on purpose: readability for auditors outweighs a few gas units.
+exclude_lints = ["asm-keccak256"]

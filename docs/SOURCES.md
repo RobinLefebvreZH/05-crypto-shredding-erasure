@@ -12,7 +12,10 @@ Only primary or highly reputable sources are used: official legal portals, regul
 | pkcs11js v2.1.7 (Peculiar Ventures) | Thin Node.js wrapper around the PKCS#11 C interface, the only runtime dependency, optional and pinned. MIT | [https://github.com/PeculiarVentures/pkcs11js](https://github.com/PeculiarVentures/pkcs11js) |
 | graphene-pk11 (Peculiar Ventures) | Higher-level PKCS#11 library by the same maintainer, considered for a later version. MIT | [https://github.com/PeculiarVentures/graphene](https://github.com/PeculiarVentures/graphene) |
 | CJEU, EDPS v SRB, C-413/23 P (4 September 2025) | Relative concept of personal data for pseudonymised data | [https://curia.europa.eu/juris/liste.jsf?num=C-413/23](https://curia.europa.eu/juris/liste.jsf?num=C-413/23) |
-| CMTA CMTAT v3.3.0 | Document references and allowlisting without personal data on-chain. MPL-2.0 | [https://github.com/CMTA/CMTAT](https://github.com/CMTA/CMTAT) |
+| CMTA CMTAT v3.0.0 | Security token used unmodified for the registry pilot; last formally audited release (Halborn, 2025). MPL-2.0 | [https://github.com/CMTA/CMTAT/releases/tag/v3.0.0](https://github.com/CMTA/CMTAT/releases/tag/v3.0.0) |
+| CMTA DocumentEngine | Reference engine for CMTAT documents; not audited according to CMTA, so not used. Same interface as our engine | [https://github.com/CMTA/DocumentEngine](https://github.com/CMTA/DocumentEngine) |
+| OpenZeppelin Contracts v5.4.0 and Contracts Upgradeable v5.4.0 | Access control for the engine; dependencies of CMTAT v3.0.0. MIT | [https://github.com/OpenZeppelin/openzeppelin-contracts](https://github.com/OpenZeppelin/openzeppelin-contracts) |
+| forge-std v1.17.0 and Foundry | Solidity tests and deployment scripts. MIT / Apache-2.0 | [https://github.com/foundry-rs/forge-std](https://github.com/foundry-rs/forge-std) |
 | Node.js crypto module | AES-256-GCM, SHA-256, Ed25519 and secure randomness, backed by OpenSSL; no third-party crypto code | [https://nodejs.org/api/crypto.html](https://nodejs.org/api/crypto.html) |
 | Fedlex | Official publication platform of Swiss federal law; source of every Swiss legal text | [https://www.fedlex.admin.ch/](https://www.fedlex.admin.ch/) |
 | EUR-Lex | Official portal of EU law; source of every EU legal text | [https://eur-lex.europa.eu/](https://eur-lex.europa.eu/) |
