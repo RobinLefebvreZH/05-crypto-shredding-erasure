@@ -96,7 +96,13 @@ Deployment to Sepolia uses a key stored in Foundry's encrypted keystore (`cast w
 forge script contracts/script/Deploy.s.sol --rpc-url sepolia --account <name> --broadcast --slow --skip-simulation
 ```
 
-To publish the source code on Etherscan, add `ETHERSCAN_API_KEY` to `.env` and run the same command with `--resume --verify` instead of `--broadcast --slow --skip-simulation`.
+**Source verification on Etherscan.** The two Sepolia contracts are not verified yet, so Etherscan shows their bytecode but not their source. Anyone can publish the source and check that it matches this repository:
+
+1. Create a free account and API key at [etherscan.io/myapikey](https://etherscan.io/myapikey) (plans: [etherscan.io/apis](https://etherscan.io/apis)). One key works for Sepolia.
+2. Add it to `.env` as `ETHERSCAN_API_KEY=`. It is a secret: `.env` is never committed.
+3. From this folder, run the deployment command with `--resume --verify` instead of `--broadcast --slow --skip-simulation`. Nothing is redeployed; only the source code is uploaded.
+
+If you verify from another machine, the `broadcast/` folder of the original deployment is not available; use `forge verify-contract` with the addresses in [deployments/sepolia.json](deployments/sepolia.json) instead.
 
 Use Foundry 1.10.1 or later. Sepolia runs the Glamsterdam rules since 6 October 2026, which raise the cost of deploying contracts; `--skip-simulation` lets the node estimate gas under those rules. `--slow` sends one transaction at a time, which accounts upgraded to smart accounts (EIP-7702) require.
 
