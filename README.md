@@ -44,6 +44,8 @@ These cannot be solved in the pilot. They are stated here so that nobody mistake
 - **SoftHSM deletes key files, it does not wipe them.** Each key object is stored in a file encrypted under the token's own key, and that token key survives shredding. Anyone holding a copy of the token folder and the user PIN could restore a shredded key from a backup or from disk remnants. A hardware security module wipes its key storage, which is why Phase 3 requires one. Never back up `~/.config/crypto-shredding-erasure`, and keep it out of cloud-synced folders. On macOS, `softhsm:init` excludes it from Time Machine.
 - **Salts are readable by whoever holds the PIN.** A verifier needs the salt to check an on-chain commitment, so the salt cannot be locked inside the token the way the keys are. Until a subject is shredded, the PIN file therefore deserves the same protection as the records themselves: owner-only permissions, never in the repository, never in a backup.
 
+- **The ledger keeps its history.** Removing a commitment after shredding clears it from the contract's current state, but the transaction that wrote it, and its event, stay readable forever. This is acceptable only because both on-chain values, the name and the commitment, are derived from the salt and from nothing else: once the salt is destroyed, neither can be linked to a person. The flip side is that a salt leaked at any point before shredding would allow that link permanently, which is one more reason to guard the PIN file. A design that writes no per-investor value on-chain at all is described in [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md).
+
 Details and the remaining open points: [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md).
 
 ## Layout

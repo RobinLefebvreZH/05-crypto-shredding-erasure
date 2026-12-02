@@ -16,6 +16,8 @@ An unmodified CMTAT v3.0.0 token is deployed with `CommitmentDocumentEngine` as 
 - the salted commitment as the document hash;
 - no URI, since a link to an off-chain location could itself point to the person.
 
+Names can be read in pages with `documentCount` and `getDocumentNames(start, limit)`.
+
 At shredding time the entry is removed from current state. Earlier transactions and events remain on the ledger, which is why both values are derived from the salt and nothing else.
 
 ## Life cycle

@@ -82,6 +82,20 @@ contract CommitmentDocumentEngineTest is Test {
         assertEq(names[0], NAME_B);
     }
 
+    function test_pagingReturnsBoundedSlices() public {
+        vm.startPrank(registrar);
+        engine.setCommitment(NAME_A, C1);
+        engine.setCommitment(NAME_B, C2);
+        vm.stopPrank();
+        assertEq(engine.documentCount(), 2);
+        string[] memory first = engine.getDocumentNames(0, 1);
+        assertEq(first.length, 1);
+        assertEq(first[0], NAME_A);
+        assertEq(engine.getDocumentNames(1, 10).length, 1);
+        assertEq(engine.getDocumentNames(2, 10).length, 0);
+        assertEq(engine.getDocumentNames(0, type(uint256).max).length, 2);
+    }
+
     function test_removeUnknownReverts() public {
         vm.prank(registrar);
         vm.expectRevert(CommitmentDocumentEngine.UnknownName.selector);

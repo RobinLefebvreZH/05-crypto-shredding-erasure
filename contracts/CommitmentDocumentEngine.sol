@@ -79,8 +79,27 @@ contract CommitmentDocumentEngine is IDocumentEngine, AccessControl {
         return _documents[keccak256(bytes(name))];
     }
 
-    /// @dev Unbounded: fine for the pilot, to be paginated off-chain or replaced by events at scale.
+    /// @dev Required by the interface. It returns every name at once, so it becomes too costly for
+    /// a node to answer once the list is long: use documentCount and getDocumentNames instead.
     function getAllDocuments() external view override returns (string[] memory) {
         return _names;
+    }
+
+    /* ============ Paging ============ */
+
+    function documentCount() external view returns (uint256) {
+        return _names.length;
+    }
+
+    /// @notice Up to `limit` names starting at position `start`. Order changes when an entry is removed.
+    function getDocumentNames(uint256 start, uint256 limit) external view returns (string[] memory page) {
+        uint256 n = _names.length;
+        if (start >= n) return new string[](0);
+        uint256 size = n - start;
+        if (limit < size) size = limit;
+        page = new string[](size);
+        for (uint256 i; i < size; ++i) {
+            page[i] = _names[start + i];
+        }
     }
 }
