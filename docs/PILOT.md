@@ -12,7 +12,7 @@ The goal is a working proof of concept that shows the direction has real potenti
 - Key store backends behind one interface (`KEYSTORE_BACKEND`): SoftHSM through PKCS#11 by default, with the same PKCS#11 code serving a hardware security module (**done**: `src/keystore-pkcs11.js`, tested against SoftHSM in CI), and a cloud key management service as an option (to do).
 - Off-chain encrypted record store with documented backup rotation, so that a shredded key leaves no copy behind.
 - Commitment registry on Sepolia: an unmodified CMTAT v3.0.0 token (last audited release) reading from our minimal `CommitmentDocumentEngine` (**deployed on Sepolia** on 2 December 2026, see README). Reasons in the README, section "Design decisions".
-- Erasure workflow CLI: request, retention check, shredding, receipt, investor confirmation text.
+- Erasure workflow: request, retention check, shredding, receipt (**done**, as a local interface, `npm run ui`); investor confirmation text (to do).
 - DPIA template (Art. 22 FADP) filled for the pilot.
 
 **Gate 1:** all tests green in CI, no personal data anywhere, a short pilot report added to `docs/`.

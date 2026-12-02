@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="session-token" content="__TOKEN__">
+  <title>Crypto-Shredding Pilot</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <span class="name">Crypto-Shredding Pilot</span>
+    <nav><a href="#new">new investor</a><a href="#investors">investors</a><a href="#receipts">receipts</a></nav>
+  </header>
+
+  <main>
+    <p class="lead">Each investor record is encrypted with its own key inside SoftHSM. Only a salted commitment goes on <span id="network">Sepolia</span>. <span class="q">Destroying the key and the salt erases the record for good.</span></p>
+    <p class="sub">Test network · synthetic data only · not audited</p>
+
+    <section id="new">
+      <h2>New test investor</h2>
+      <form id="onboard">
+        <label>Pseudonymous ID<input name="subjectId" required pattern="[A-Za-z0-9\-]{3,64}"></label>
+        <label>Name<input name="name" required maxlength="200" autocomplete="off"></label>
+        <label>Domicile<input name="domicile" required maxlength="200" autocomplete="off"></label>
+        <label>Document number<input name="documentNumber" required maxlength="200" autocomplete="off"></label>
+        <label>End of business relationship<input name="relationshipEnd" type="date" required></label>
+        <label>End of last financial year<input name="lastFinancialYearEnd" type="date" required></label>
+        <label class="check"><input name="relationshipActive" type="checkbox">Relationship still active</label>
+        <div class="row"><button type="submit">Onboard and write commitment</button></div>
+      </form>
+      <p id="onboard-status" class="status" role="status"></p>
+    </section>
+
+    <section id="investors">
+      <h2>Investors</h2>
+      <p id="empty" class="quiet">None yet.</p>
+      <table id="records" hidden>
+        <thead><tr><th>ID</th><th>Retention until</th><th>On-chain</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="receipts">
+      <h2>Erasure receipts</h2>
+      <p class="quiet">A receipt holds no personal data, only a hash of the pseudonymous ID.</p>
+      <p id="no-receipts" class="quiet">None yet.</p>
+      <table id="receipt-table" hidden>
+        <thead><tr><th>Subject reference</th><th>Shredded at</th><th>Method</th><th>On-chain removal</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>Retention: ten years under Art. 7 para. 3 GwG and Art. 958f OR, whichever ends later.</footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

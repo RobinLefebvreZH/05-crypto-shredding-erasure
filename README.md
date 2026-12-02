@@ -24,6 +24,8 @@ A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of 
 - `src/keystore-factory.js`: one switch (`KEYSTORE_BACKEND`) between `memory`, `pkcs11` and `cloud`. The cloud backend is not implemented yet and fails loudly rather than fall back to memory.
 - `src/erasure.js`: the decision logic for an erasure request, with a receipt free of personal data.
 - `scripts/softhsm-init.sh`: creates a SoftHSM token outside the repository, with random PINs that are never printed.
+- `src/app/`: the local interface (`npm run ui`), a page on `http://127.0.0.1` to onboard test investors, check their commitment on Sepolia and request erasure. Node's built-in web server, no dependency.
+- `src/record-store.js` and `src/chain.js`: encrypted records on disk (owner-only files) and the calls to the registry through Foundry's `cast`.
 - `contracts/CommitmentDocumentEngine.sol`: the on-chain commitment registry, read by an unmodified CMTAT v3.0.0 token. One salted commitment per investor, under a name derived from the salt; no URI, no personal data.
 - `contracts/script/Deploy.s.sol`: deploys the registry and the token on Sepolia (and refuses any other network).
 
@@ -54,6 +56,8 @@ These cannot be solved in the pilot. They are stated here so that nobody mistake
 - **Salts are readable by whoever holds the PIN.** A verifier needs the salt to check an on-chain commitment, so the salt cannot be locked inside the token the way the keys are. Until a subject is shredded, the PIN file therefore deserves the same protection as the records themselves: owner-only permissions, never in the repository, never in a backup.
 
 - **The ledger keeps its history.** Removing a commitment after shredding clears it from the contract's current state, but the transaction that wrote it, and its event, stay readable forever. This is acceptable only because both on-chain values, the name and the commitment, are derived from the salt and from nothing else: once the salt is destroyed, neither can be linked to a person. The flip side is that a salt leaked at any point before shredding would allow that link permanently, which is one more reason to guard the PIN file. A design that writes no per-investor value on-chain at all is described in [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md).
+
+- **The local interface keeps the registrar's keystore password in a temporary file while it runs.** The file is readable by your user only, sits in a private temporary folder, and is deleted when the interface stops; it is never passed as a command argument, which other users could see. Anything running under your own user account could still read it during that time. The interface listens on 127.0.0.1 only and refuses requests from other websites (session token, host check, strict content security policy).
 
 Details and the remaining open points: [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md).
 
@@ -92,7 +96,25 @@ Deployment to Sepolia uses a key stored in Foundry's encrypted keystore (`cast w
 forge script contracts/script/Deploy.s.sol --rpc-url sepolia --account <name> --broadcast --slow --skip-simulation
 ```
 
+To publish the source code on Etherscan, add `ETHERSCAN_API_KEY` to `.env` and run the same command with `--resume --verify` instead of `--broadcast --slow --skip-simulation`.
+
 Use Foundry 1.10.1 or later. Sepolia runs the Glamsterdam rules since 6 October 2026, which raise the cost of deploying contracts; `--skip-simulation` lets the node estimate gas under those rules. `--slow` sends one transaction at a time, which accounts upgraded to smart accounts (EIP-7702) require.
+
+### Local interface
+
+The whole pilot runs from one page in your browser. It needs SoftHSM set up (below), the Sepolia deployment, Foundry, and these lines in `.env`: `SEPOLIA_RPC_URL`, `REGISTRAR_ADDRESS` and `REGISTRAR_ACCOUNT` (the name of the registrar's Foundry keystore).
+
+```bash
+npm run ui
+```
+
+The terminal asks once for the registrar's keystore password, checks that the keystore matches `REGISTRAR_ADDRESS`, then prints the address to open, `http://127.0.0.1:8787` by default. From the page you can:
+
+1. onboard a test investor: the record is encrypted inside SoftHSM and its salted commitment is written on Sepolia (about 15 seconds);
+2. view the decrypted record, or check that the on-chain commitment still matches it;
+3. request erasure: refused while the ten-year retention runs; otherwise the on-chain entry is removed, key and salt are destroyed, the encrypted file is deleted and a receipt free of personal data is kept.
+
+To try an erasure straight away, enter dates of business relationship and financial year that ended more than ten years ago. Stop the interface with Ctrl+C.
 
 ### SoftHSM
 
