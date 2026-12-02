@@ -41,8 +41,8 @@ docs/                 architecture, legal basis, sources, open questions
 Requires Node.js 22 or later. No dependency to install.
 
 ```bash
-git clone https://github.com/RobinLefebvreZH/crypto-shredding-erasure.git
-cd crypto-shredding-erasure
+git clone https://github.com/RobinLefebvreZH/05-crypto-shredding-erasure.git
+cd 05-crypto-shredding-erasure
 npm test
 ```
 
