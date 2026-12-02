@@ -15,6 +15,9 @@ This list is meant to be read before each milestone. Items are removed only when
 - Choice of HSM or cloud key service for production, and how to prove destruction of every copy.
 - Cloud key services can impose a waiting period before a key is really destroyed, and replicate keys across regions. The receipt and the investor confirmation must reflect the provider's actual deletion semantics, and the region must suit Swiss data residency expectations.
 - SoftHSM is software: it protects nothing against an attacker on the same machine. It is fine for the Sepolia pilot, not for real investor data.
+- **SoftHSM deletes files, it does not zeroise them.** Destroying a key removes its object file, but the file was encrypted under the token's own key, which survives. Anyone holding a copy of the token directory and the user PIN could recover a shredded key from a backup or from disk remnants. Real HSMs zeroise key storage. For the pilot: never back up the token directory, keep it outside cloud-synced folders, and treat SoftHSM shredding as a demonstration, not as proof of erasure.
+- **pkcs11js is a native addon.** It is compiled on install (Xcode Command Line Tools on macOS, build tools on Linux) and must be rebuilt when Node.js changes major version. It is an optional dependency, so the memory backend and the default tests work without it.
+- **Salt objects are readable after login.** A verifier needs the salt to check an on-chain commitment, so the salt cannot be non-extractable. Whoever holds the PIN can read every salt until it is shredded. Access to the PIN file is therefore as sensitive as access to the records.
 
 ## Common to all six projects
 

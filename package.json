@@ -4,10 +4,22 @@
   "description": "Crypto-shredding and salted commitments for FADP and GDPR aligned erasure of investor data.",
   "license": "Apache-2.0",
   "author": "Robin Gregory Lefebvre (https://github.com/RobinLefebvreZH)",
-  "repository": { "type": "git", "url": "https://github.com/RobinLefebvreZH/05-crypto-shredding-erasure.git" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RobinLefebvreZH/05-crypto-shredding-erasure.git"
+  },
   "type": "module",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "exports": "./src/index.js",
-  "scripts": { "test": "node --test test/*.test.js" }
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:pkcs11": "node --env-file=.env --test test/*.test.js",
+    "softhsm:init": "bash scripts/softhsm-init.sh"
+  },
+  "optionalDependencies": {
+    "pkcs11js": "2.1.7"
+  }
 }

@@ -25,3 +25,15 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+
+  test-softhsm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y -q softhsm2
+      - run: npm ci
+      - run: bash scripts/softhsm-init.sh
+      - run: npm run test:pkcs11

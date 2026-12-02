@@ -5,9 +5,8 @@
 //             hardware security module by pointing PKCS11_MODULE_PATH to the vendor's library.
 //   cloud   : a cloud key management service, as an option (provider and region to be chosen).
 //
-// pkcs11 and cloud are interfaces to be implemented in Phase 1 (docs/PILOT.md). They fail
-// loudly instead of silently falling back to memory, so a misconfiguration can never put
-// real key material in process memory.
+// The cloud backend is not implemented yet. It fails loudly instead of silently falling back
+// to memory, so a misconfiguration can never put real key material in process memory.
 
 import { MemoryKeyStore } from './keystore.js';
 
@@ -31,14 +30,16 @@ export function readConfig(env = process.env) {
   return { backend };
 }
 
-export function createKeyStore(config) {
+export async function openKeyStore(config) {
   switch (config.backend) {
     case 'memory':
       return new MemoryKeyStore();
-    case 'pkcs11':
-      throw new Error('pkcs11 backend not implemented yet (Phase 1). Use KEYSTORE_BACKEND=memory for tests.');
+    case 'pkcs11': {
+      const { Pkcs11KeyStore } = await import('./keystore-pkcs11.js');
+      return Pkcs11KeyStore.open(config);
+    }
     case 'cloud':
-      throw new Error('cloud backend not implemented yet (Phase 1). Use KEYSTORE_BACKEND=memory for tests.');
+      throw new Error('cloud backend not implemented yet. Use KEYSTORE_BACKEND=pkcs11.');
     default:
       throw new Error('Unknown backend');
   }

@@ -19,32 +19,51 @@ A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of 
 - `src/envelope.js`: per-subject AES-256-GCM encryption, with the subject id bound as authenticated data.
 - `src/commitment.js`: salted SHA-256 commitments with domain separation.
 - `src/retention.js`: earliest shredding date under Art. 7 para. 3 AMLA and Art. 958f CO.
-- `src/keystore.js` and `src/erasure.js`: shredding with a receipt free of personal data, and the decision logic for an erasure request.
-- `src/keystore-factory.js`: one switch (`KEYSTORE_BACKEND`) between the test store, SoftHSM or a hardware security module through PKCS#11, and a cloud key service. The last two are interfaces to be implemented in the pilot; they fail loudly rather than fall back to memory.
+- `src/keystore.js`: the key store interface (create, encrypt, decrypt, salt, shred) and the in-memory store used by tests.
+- `src/keystore-pkcs11.js`: the same interface on SoftHSM or a hardware security module through PKCS#11. Keys are generated inside the token, non-extractable, and never reach the application.
+- `src/keystore-factory.js`: one switch (`KEYSTORE_BACKEND`) between `memory`, `pkcs11` and `cloud`. The cloud backend is not implemented yet and fails loudly rather than fall back to memory.
+- `src/erasure.js`: the decision logic for an erasure request, with a receipt free of personal data.
+- `scripts/softhsm-init.sh`: creates a SoftHSM token outside the repository, with random PINs that are never printed.
 
 ## What is deliberately not here (yet)
 
-- A production key store. The in-memory class is for tests; production needs an HSM or a threshold KMS.
+- A production key store. SoftHSM is for the pilot only; production needs a hardware security module or a cloud key service (see [OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md)).
 - Backup rotation and copies held by third parties, which the operator must handle.
 - Tax and contractual retention periods beyond ten years.
 
 ## Layout
 
 ```
-src/                  envelope, commitments, retention, shredding (own code, Apache-2.0)
+src/                  envelope, commitments, retention, key stores, shredding (own code, Apache-2.0)
+scripts/              SoftHSM token setup
 test/                 tests with synthetic data
 docs/                 architecture, legal basis, sources, open questions
 ```
 
 ## Quick start
 
-Requires Node.js 22 or later. No dependency to install.
+Requires Node.js 22 or later. The default tests need no dependency.
 
 ```bash
 git clone https://github.com/RobinLefebvreZH/05-crypto-shredding-erasure.git
 cd 05-crypto-shredding-erasure
 npm test
 ```
+
+### SoftHSM
+
+The `pkcs11` backend keeps every key inside a PKCS#11 token. SoftHSM v2 plays that role in the pilot; a hardware security module takes its place later, with the same code and another `PKCS11_MODULE_PATH`.
+
+```bash
+brew install softhsm
+npm install
+npm run softhsm:init
+npm run test:pkcs11
+```
+
+On Debian or Ubuntu, replace the first line with `sudo apt install softhsm2`. `npm install` compiles [pkcs11js](https://github.com/PeculiarVentures/pkcs11js) 2.1.7, the only dependency, which needs the Xcode Command Line Tools on macOS. `softhsm:init` creates the token in `~/.config/crypto-shredding-erasure` with random PINs that are never printed, and writes a `.env` that holds paths only. Keep that folder out of backups and cloud-synced folders: a copy of it would defeat the shredding.
+
+[graphene-pk11](https://github.com/PeculiarVentures/graphene), a higher-level library by the same maintainer, is an option for a later version.
 
 ## Configuration
 

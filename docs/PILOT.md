@@ -9,7 +9,7 @@ The goal is a working proof of concept that shows the direction has real potenti
 
 ## Phase 1: Sepolia pilot (testnet, synthetic data only)
 
-- Key store backends behind one interface (`KEYSTORE_BACKEND`): SoftHSM through PKCS#11 by default, with the same PKCS#11 code serving a hardware security module, and a cloud key management service as an option.
+- Key store backends behind one interface (`KEYSTORE_BACKEND`): SoftHSM through PKCS#11 by default, with the same PKCS#11 code serving a hardware security module (**done**: `src/keystore-pkcs11.js`, tested against SoftHSM in CI), and a cloud key management service as an option (to do).
 - Off-chain encrypted record store with documented backup rotation, so that a shredded key leaves no copy behind.
 - Commitment registry on Sepolia: either the document module of CMTAT or a minimal contract that stores only salted commitments.
 - Erasure workflow CLI: request, retention check, shredding, receipt, investor confirmation text.

@@ -36,16 +36,16 @@ test('retention end takes the later of the AMLA and CO periods', () => {
   assert.equal(end.toISOString(), '2036-12-31T00:00:00.000Z');
 });
 
-test('erasure is refused during retention and performed afterwards', () => {
+test('erasure is refused during retention and performed afterwards', async () => {
   const store = new MemoryKeyStore();
-  store.put('subject-001', { key: generateDataKey(), salt: newSalt() });
+  await store.create('subject-001');
   const until = new Date('2036-12-31T00:00:00Z');
 
-  const early = handleErasureRequest({ subjectId: 'subject-001', retentionEndsAt: until, relationshipActive: false, store, now: new Date('2030-01-01T00:00:00Z') });
+  const early = await handleErasureRequest({ subjectId: 'subject-001', retentionEndsAt: until, relationshipActive: false, store, now: new Date('2030-01-01T00:00:00Z') });
   assert.equal(early.status, 'retained');
 
-  const late = handleErasureRequest({ subjectId: 'subject-001', retentionEndsAt: until, relationshipActive: false, store, now: new Date('2037-01-01T00:00:00Z') });
+  const late = await handleErasureRequest({ subjectId: 'subject-001', retentionEndsAt: until, relationshipActive: false, store, now: new Date('2037-01-01T00:00:00Z') });
   assert.equal(late.status, 'shredded');
   assert.equal(late.receipt.subjectRef.length, 64);
-  assert.throws(() => store.get('subject-001'));
+  await assert.rejects(store.salt('subject-001'));
 });
