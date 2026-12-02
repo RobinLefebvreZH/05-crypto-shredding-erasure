@@ -1,0 +1,27 @@
+# Open questions and bottlenecks
+
+This list is meant to be read before each milestone. Items are removed only when answered with a source.
+
+## Legal
+
+- No Swiss decision or FDPIC guidance yet says that key destruction equals anonymisation under Art. 6 para. 4 FADP. Should we ask the FDPIC for an opinion?
+- Which tax limitation periods apply to investor records in each canton concerned?
+- How exactly should the erasure confirmation be worded so that it informs without overstating?
+
+## Technical
+
+- A single forgotten backup of a key undoes the deletion. Backup rotation must be documented and tested.
+- The paper cites NIST SP 800-88 Rev. 1, which NIST withdrew on 26 September 2025 in favour of Rev. 2. The paper should be updated.
+- Choice of HSM or cloud key service for production, and how to prove destruction of every copy.
+- Cloud key services can impose a waiting period before a key is really destroyed, and replicate keys across regions. The receipt and the investor confirmation must reflect the provider's actual deletion semantics, and the region must suit Swiss data residency expectations.
+- SoftHSM is software: it protects nothing against an attacker on the same machine. It is fine for the Sepolia pilot, not for real investor data.
+
+## Common to all six projects
+
+- **Audit before any real use.** Own code is small on purpose so that a Swiss audit stays affordable, but it has not been audited.
+- **Legislation moves.** The legal texts in `LEGAL_BASIS.md` are dated. Re-check them on Fedlex and EUR-Lex before relying on them.
+- **No personal data in this repository, ever,** including in tests, issues and pull requests.
+- **Terms under Swiss law.** A choice of law and forum binds a person only if it was agreed. Publishing terms next to an open-source licence may not bind every user, in particular consumers and users domiciled in the EU or EFTA, where international conventions can apply. To be confirmed in the legal opinion of Phase 2.
+- **Authorities.** No contact yet. Usual routes: an advance tax ruling requested in writing from the ESTV; the FDPIC for data protection questions; for Lex Koller, the authority designated by the canton where the property lies; FINMA's FinTech desk for licensing questions. Ideally through the law firm that writes the Phase 2 opinion.
+- **Mainnet and licensing.** Running a pilot with third-party participants or assets can make the operator a financial intermediary under the AMLA or require a FINMA licence. The pilot stays on own test assets until this is clarified.
+- **Attribution.** Apache-2.0 allows commercial reuse. It protects authorship through the NOTICE file, the ban on using the author's name for endorsement, and Swiss moral rights (Art. 9 URG). A clause forbidding sale outright would make the project no longer open source.

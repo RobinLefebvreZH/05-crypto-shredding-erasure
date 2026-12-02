@@ -1,0 +1,81 @@
+# Crypto-Shredding Erasure
+
+Crypto-shredding and salted commitments for FADP and GDPR aligned erasure of investor data.
+
+> **Status:** research prototype. Not audited. Synthetic data and test networks only. Nothing in this repository is legal, tax or investment advice.
+
+## Why this exists
+
+Ledgers are built so that nothing can be removed, while the FADP requires that personal data be destroyed or anonymised once no longer needed. This project keeps personal data off the ledger, writes only salted commitments on-chain, and encrypts each investor record under its own key. When the retention period ends, destroying the key and the salt leaves nothing on the ledger that anyone can link to a person.
+
+The design follows the working paper *Erasure by Key Destruction* by Robin Gregory Lefebvre (November 2026), included in [docs/paper/](docs/paper/) as PDF and Word files.
+
+## Goal
+
+A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of concept once the audit and legal gates are passed. See [docs/PILOT.md](docs/PILOT.md).
+
+## What is in this repository
+
+- `src/envelope.js`: per-subject AES-256-GCM encryption, with the subject id bound as authenticated data.
+- `src/commitment.js`: salted SHA-256 commitments with domain separation.
+- `src/retention.js`: earliest shredding date under Art. 7 para. 3 AMLA and Art. 958f CO.
+- `src/keystore.js` and `src/erasure.js`: shredding with a receipt free of personal data, and the decision logic for an erasure request.
+- `src/keystore-factory.js`: one switch (`KEYSTORE_BACKEND`) between the test store, SoftHSM or a hardware security module through PKCS#11, and a cloud key service. The last two are interfaces to be implemented in the pilot; they fail loudly rather than fall back to memory.
+
+## What is deliberately not here (yet)
+
+- A production key store. The in-memory class is for tests; production needs an HSM or a threshold KMS.
+- Backup rotation and copies held by third parties, which the operator must handle.
+- Tax and contractual retention periods beyond ten years.
+
+## Layout
+
+```
+src/                  envelope, commitments, retention, shredding (own code, Apache-2.0)
+test/                 tests with synthetic data
+docs/                 architecture, legal basis, sources, open questions
+```
+
+## Quick start
+
+Requires Node.js 22 or later. No dependency to install.
+
+```bash
+git clone https://github.com/RobinLefebvreZH/crypto-shredding-erasure.git
+cd crypto-shredding-erasure
+npm test
+```
+
+## Configuration
+
+Copy `.env.example` to `.env` if you need local settings. `.env` is ignored by git and must never contain a private key or any other secret value. See [SECURITY.md](SECURITY.md).
+
+## Legal basis
+
+Every provision below is reproduced **in full, in French and German**, with links to the official source, in [docs/LEGAL_BASIS.md](docs/LEGAL_BASIS.md).
+
+| Provision | Why it matters here |
+|---|---|
+| Art. 5 lit. a FADP | Personal data means information on an identified or identifiable person; identifiability is relative to the holder. |
+| Art. 6 para. 4 FADP | Destroy or anonymise data once no longer needed. |
+| Art. 7 FADP | Privacy by design and by default. |
+| Art. 32 para. 2 lit. c FADP | Deletion or destruction as a remedy. |
+| Art. 7 para. 3 AMLA and Art. 958f CO | Ten-year retention that takes precedence over erasure while it runs. |
+| Art. 17 and 25 GDPR | Right to erasure, with the legal-obligation exception, and data protection by design. |
+
+## Documentation
+
+- [Paper](docs/paper/): the working paper behind this project
+- [Pilot plan](docs/PILOT.md): Sepolia, then mainnet, with gates
+- [Architecture](docs/ARCHITECTURE.md): components, flows, trade-offs
+- [Legal basis](docs/LEGAL_BASIS.md): full legal texts (FR/DE) with sources
+- [Sources](docs/SOURCES.md): every reused component and reference, with links, versions and licences
+- [Open questions](docs/OPEN_QUESTIONS.md): legal uncertainties and technical bottlenecks
+
+## Licence and attribution
+
+Code and documentation are licensed under the [Apache License 2.0](LICENSE). The working paper in `docs/paper/` is licensed under [CC BY-ND 4.0](docs/paper/LICENSE.md): it may be shared with attribution, but not altered. Keep the [NOTICE](NOTICE) file and credit the author in any copy or derivative work. [TERMS.md](TERMS.md) sets out the attribution rules, Swiss law and the jurisdiction of the courts of Zurich. Contact: robin.lefebvre.zh@gmail.com. Third-party components keep their own licences ([docs/SOURCES.md](docs/SOURCES.md)).
+
+## Author
+
+Robin Gregory Lefebvre, Zurich. [github.com/RobinLefebvreZH](https://github.com/RobinLefebvreZH)
